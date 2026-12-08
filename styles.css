@@ -416,7 +416,7 @@ h2 {
 .price-points li { position: relative; padding-left: 20px; color: var(--soft); line-height: 1.45; }
 .price-points li::before { content: ""; position: absolute; left: 0; top: 0.66em; width: 9px; height: 2px; background: var(--accent); }
 .price-card .button { margin-top: auto; width: 100%; }
-.price-card-wedding {
+.price-card-featured {
   border-color: rgba(var(--accent-rgb), 0.55);
   background: radial-gradient(120% 60% at 50% 0%, rgba(var(--accent-rgb), 0.12), rgba(var(--accent-rgb), 0) 70%), var(--bg);
 }
@@ -428,9 +428,9 @@ h2 {
 .included b { color: var(--text); }
 
 @media (min-width: 900px) {
-  .price-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .price-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; }
   .price-card { padding: 32px 28px 28px; }
-  .price-card-wedding { padding-top: 36px; }
+  .price-card-featured { padding-top: 36px; }
   .included { margin-top: 26px; padding: 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: start; }
   .included ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
   .included .fineprint { grid-column: 2; margin-top: 16px; }

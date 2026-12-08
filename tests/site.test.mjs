@@ -35,13 +35,15 @@ test('uses one apex canonical and truthful Morgantown positioning', () => {
 
 test('shows his approved starting prices (Nov 17 price sheet) and no private floor', () => {
   assert.equal(priceCards.length, 3);
-  const [parties, weddings, custom] = priceCards;
-  assert.match(parties, /^Parties & formals From \$300 Up to 4 hours/);   // Vince 12-08: "Let's do parties and formals 300"
+  const [custom, parties, weddings] = priceCards;   // Vince 12-08: "reorder it to start with clubs and bars instead of weddings"
+  assert.match(parties, /^Parties & formals From \$300 Up to 3 hours/);   // Vince 12-08: "Let's do parties and formals 300" + "Parties get up to 3 hours for 300"
   assert.match(parties, /Birthdays, grad parties and house parties/);
   assert.match(parties, /College and Greek formals and date parties/);
   assert.match(parties, /School dances, clean versions only/);
   assert.match(weddings, /^Weddings From \$1,000 Reception From \$1,500 Full wedding: ceremony, cocktail hour and reception/);
-  assert.match(custom, /^Bars, clubs & big events Custom quote/);
+  assert.match(custom, /^Clubs, bars & big events Custom quote/);
+  assert.match(html, /<p class="hero-lede">Clubs, bars, parties, formals and weddings\./);
+  assert.match(html, /<select id="event-type"[^>]*><option value="">Choose one<\/option><option>Bar \/ club night<\/option>/);
   assert.match(html, /Holiday dates, travel and larger productions are quoted with the event\./);
   const prices = [...new Set([...visibleText.matchAll(/\$\d[\d,]*/g)].map(([price]) => price))].sort();
   assert.deepEqual(prices, ['$1,000', '$1,500', '$300']);
