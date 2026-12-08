@@ -183,7 +183,7 @@ const galleryImages = [
   { src: 'assets/media/ivy-packed-crowd-1152.jpg', alt: 'Packed dance floor at Ivy Nightclub under magenta and blue light', caption: 'Ivy Nightclub, Morgantown' },
   { src: 'assets/media/joe-mamas-live-837.jpg', alt: "VATO performing beneath the Joe Mama's sign", caption: "Joe Mama's, Morgantown" },
   { src: 'assets/media/ivy-booth-crowd-1170.jpg', alt: 'VATO performing from the booth toward a packed Ivy Nightclub dance floor', caption: 'From the booth · Ivy Nightclub' },
-  { src: 'assets/media/ivy-live-mixing-clean-1024.jpg', alt: 'Vince Widerman mixing live at Ivy Nightclub', caption: 'Mixing live · Ivy Nightclub' },
+  { src: 'assets/media/ivy-live-mixing-clean-1024.jpg', alt: 'Vince Widerman DJing at Ivy Nightclub', caption: 'At the decks · Ivy Nightclub' },
   { src: 'assets/media/ivy-vato-wall-828.jpg', alt: 'VATO performing in front of a venue LED wall carrying the VATO mark', caption: 'VATO on the wall' },
   { src: 'assets/media/ivy-side-performance-1152.jpg', alt: 'VATO working the controls during a live Ivy Nightclub set', caption: 'Live set · Ivy Nightclub' },
   { src: 'assets/media/mebane-room-1152.jpg', alt: 'VATO sound and DJ setup in the Mebane wedding reception room', caption: 'Wedding reception · Mebane, North Carolina' },
