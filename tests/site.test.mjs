@@ -36,7 +36,7 @@ test('uses one apex canonical and truthful Morgantown positioning', () => {
 test('shows his approved starting prices (Nov 17 price sheet) and no private floor', () => {
   assert.equal(priceCards.length, 3);
   const [parties, weddings, custom] = priceCards;
-  assert.match(parties, /^Parties & formals From \$500 Up to 4 hours/);
+  assert.match(parties, /^Parties & formals From \$300 Up to 4 hours/);   // Vince 12-08: "Let's do parties and formals 300"
   assert.match(parties, /Birthdays, grad parties and house parties/);
   assert.match(parties, /College and Greek formals and date parties/);
   assert.match(parties, /School dances, clean versions only/);
@@ -44,7 +44,7 @@ test('shows his approved starting prices (Nov 17 price sheet) and no private flo
   assert.match(custom, /^Bars, clubs & big events Custom quote/);
   assert.match(html, /Holiday dates, travel and larger productions are quoted with the event\./);
   const prices = [...new Set([...visibleText.matchAll(/\$\d[\d,]*/g)].map(([price]) => price))].sort();
-  assert.deepEqual(prices, ['$1,000', '$1,500', '$500']);
+  assert.deepEqual(prices, ['$1,000', '$1,500', '$300']);
   assert.doesNotMatch(html, /\$400/);
   assert.doesNotMatch(html, /\$600|\$900/);
 });
