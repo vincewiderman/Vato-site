@@ -51,11 +51,12 @@ test('shows his approved starting prices (Nov 17 price sheet) and no private flo
   assert.doesNotMatch(html, /\$600|\$900/);
 });
 
-test('orders the page: prices, where I am playing, in the booth, then the wedding reviews (Vince 12-08)', () => {
+test('orders the page: where I am playing, prices, in the booth, then the wedding reviews (Vince 12-08)', () => {
+  // Vince 12-08 later: "Actually where im playing then prices for sections then its good to make live"
   // Vince 12-08: "Move where I'm playing ahead of in the booth then our weddings after in the booth"
   const at = (id) => html.indexOf(`<section id="${id}"`);
   for (const id of ['pricing', 'dates', 'booth', 'reviews', 'faq', 'booking']) assert.ok(at(id) > 0, `missing section ${id}`);
-  assert.ok(at('pricing') < at('dates') && at('dates') < at('booth') && at('booth') < at('reviews') && at('reviews') < at('faq'));
+  assert.ok(at('dates') < at('pricing') && at('pricing') < at('booth') && at('booth') < at('reviews') && at('reviews') < at('faq'));
 });
 
 test('provides mobile, reduced-motion, and keyboard gallery behavior', () => {
