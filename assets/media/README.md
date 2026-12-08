@@ -25,3 +25,12 @@ The current site uses high-quality JPEG derivatives at two responsive widths. Th
 | `mebane-booth-*` | `CBD4B826-FD6A-426E-8DC8-32AAE539C186.jpeg` | Wedding case study; booth-to-reception perspective |
 
 All selected originals passed the full-resolution vape/e-cigarette review, so no vape cleanup was needed. The `ivy-live-mixing-clean-*` derivative is retouched to remove only three distracting background bystanders; the original remains unchanged. The complete 29-image assessment is retained locally in `media-input/media-assessment-2026-08-07.md`.
+
+## 2026-12-08 landing photo
+
+| Public asset family | Original | Placement / focal intent |
+|---|---|---|
+| `hero-booth-tall-640/960` (.jpg + .webp) | His 12-08 phone screenshot of him at the Pioneer controller in a dark booth (black phone bar cropped off) | Phone landing: crop x 40-1000, y 0-1420 of 1320x1717; face, headphones and both hands on the decks in frame |
+| `hero-booth-wide-800/1180` (.jpg + .webp) | Same photo | Desktop landing panel: crop x 0-1180, y 0-1672; drops the partial bystander at the right edge |
+
+The old opener clip and posters (`hero-vato-*`) stay in the repo but are no longer used by the page.

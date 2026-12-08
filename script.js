@@ -1,7 +1,5 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const wideHero = window.matchMedia('(min-width: 900px) and (orientation: landscape)');
 const mobileLayout = window.matchMedia('(max-width: 899px)');
-const saveData = Boolean(navigator.connection && navigator.connection.saveData);
 
 const track = (eventName, parameters = {}) => {
   if (typeof window.gtag === 'function') window.gtag('event', eventName, parameters);
@@ -63,7 +61,7 @@ if (datesSection) {
 
   const setScheduleExpanded = (expanded, trackChange = false) => {
     datesToggle.setAttribute('aria-expanded', String(expanded));
-    toggleLabel.textContent = expanded ? 'Show fewer dates' : 'View full fall schedule';
+    toggleLabel.textContent = expanded ? 'Show fewer dates' : 'View all dates';
     toggleCount.textContent = expanded ? `${currentUpcoming.length} dates shown` : `${Math.max(0, currentUpcoming.length - 4)} more dates`;
     currentUpcoming.forEach((event, index) => { event.hidden = !expanded && index >= 4; });
     if (trackChange) track('dates_schedule_toggle', { expanded });
@@ -131,123 +129,65 @@ if (prefersReducedMotion.matches || !('IntersectionObserver' in window)) {
   revealItems.forEach((item) => item.classList.add('is-visible'));
 } else {
   document.documentElement.classList.add('has-reveal');
-  const observer = new IntersectionObserver((entries) => {
+  const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
+      revealObserver.unobserve(entry.target);
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
-  revealItems.forEach((item) => observer.observe(item));
+  revealItems.forEach((item) => revealObserver.observe(item));
 }
 
-/* ---------- The one silent background clip ----------
-   A muted MP4 with no audio track. It never autoplays under reduced motion or Save-Data, loads only when the
-   hero is on screen, pauses when it is not, and the poster photo stays until the clip is actually playing. */
-const motionAllowed = () => !prefersReducedMotion.matches && !saveData;
-
-const heroSection = document.querySelector('[data-hero]');
-const heroVideo = document.querySelector('[data-hero-video]');
-const motionToggle = document.querySelector('[data-motion-toggle]');
-const motionLabel = document.querySelector('[data-motion-label]');
-let userPaused = false;
-let heroVisible = true;
-/* iPhones in Low Power Mode (and some browsers) refuse to start a video on their own. Then the button shows
-   "play", and the clip starts on the visitor's first tap anywhere on the page (a tap is allowed to start it). */
-let autoplayBlocked = false;
-
-const tryPlay = (video) => {
-  video.muted = true;
-  const attempt = video.play();
-  if (attempt && typeof attempt.catch === 'function') {
-    attempt.catch((error) => {
-      if (!error || error.name !== 'NotAllowedError') return;
-      autoplayBlocked = true;
-      syncToggle();
-      armFirstTap();
-    });
-  }
-};
-
-const syncToggle = () => {
-  if (!motionToggle) return;
-  const showsPaused = userPaused || autoplayBlocked;
-  motionToggle.hidden = !motionAllowed();
-  motionToggle.setAttribute('aria-pressed', String(showsPaused));
-  motionToggle.classList.toggle('is-paused', showsPaused);
-  motionLabel.textContent = showsPaused ? 'Play background video' : 'Pause background video';
-};
-
-let firstTapArmed = false;
-const armFirstTap = () => {
-  if (firstTapArmed) return;
-  firstTapArmed = true;
-  const onFirstTap = (event) => {
-    if (motionToggle && motionToggle.contains(event.target)) return; // the button handles its own tap
-    document.removeEventListener('touchend', onFirstTap, true);
-    document.removeEventListener('click', onFirstTap, true);
-    firstTapArmed = false;
-    if (autoplayBlocked && !userPaused && heroVisible && motionAllowed()) tryPlay(heroVideo);
+/* ---------- Book bar on phones: appears once the hero buttons scroll away, steps aside at the form and footer ---------- */
+const ctaBar = document.querySelector('[data-cta-bar]');
+const heroActions = document.querySelector('.hero-actions');
+const bookingSection = document.querySelector('#booking');
+const footer = document.querySelector('.site-footer');
+if (ctaBar && heroActions && 'IntersectionObserver' in window) {
+  let pastHero = false;
+  const nearForm = new Set();
+  const syncBar = () => {
+    const show = pastHero && nearForm.size === 0;
+    ctaBar.classList.toggle('is-shown', show);
+    ctaBar.inert = !show;
   };
-  document.addEventListener('touchend', onFirstTap, { capture: true, passive: true });
-  document.addEventListener('click', onFirstTap, { capture: true, passive: true });
-};
-
-const syncVideo = () => {
-  if (!heroVideo) return;
-  if (motionAllowed() && !userPaused && heroVisible) {
-    const src = wideHero.matches ? heroVideo.dataset.srcWide : heroVideo.dataset.srcTall;
-    if (heroVideo.dataset.loaded !== src) {
-      heroVideo.dataset.loaded = src;
-      heroVideo.src = src;
-      heroVideo.load();
-    }
-    tryPlay(heroVideo);
-  } else {
-    heroVideo.pause();
-  }
-  syncToggle();
-};
-
-if (heroVideo) {
-  heroVideo.addEventListener('playing', () => {
-    heroSection.classList.add('is-playing');
-    if (autoplayBlocked) {
-      autoplayBlocked = false;
-      syncToggle();
-    }
+  const heroObserver = new IntersectionObserver(([entry]) => {
+    pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    syncBar();
   });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      heroVisible = entry.isIntersecting;
-      syncVideo();
-    }).observe(heroSection);
-  }
-  motionToggle?.addEventListener('click', () => {
-    if (autoplayBlocked) userPaused = false; // the phone blocked it: this tap starts it
-    else userPaused = !userPaused;
-    syncVideo();
-    track('background_video_toggle', { paused: userPaused });
+  heroObserver.observe(heroActions);
+  const formObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? nearForm.add(entry.target) : nearForm.delete(entry.target)));
+    syncBar();
   });
-  document.addEventListener('visibilitychange', () => (document.hidden ? heroVideo.pause() : syncVideo()));
-  prefersReducedMotion.addEventListener('change', syncVideo);
-  wideHero.addEventListener('change', () => {
-    heroSection.classList.remove('is-playing');
-    syncVideo();
-  });
-  syncVideo();
+  [bookingSection, footer].filter(Boolean).forEach((element) => formObserver.observe(element));
 }
+
+/* ---------- Price cards pick the event type in the form ---------- */
+const eventTypeSelect = document.querySelector('#event-type');
+document.querySelectorAll('[data-event-type]').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (!eventTypeSelect) return;
+    const wanted = link.dataset.eventType;
+    const option = [...eventTypeSelect.options].find((item) => item.value === wanted || item.text === wanted);
+    if (!option) return;
+    eventTypeSelect.value = option.value || option.text;
+    eventTypeSelect.closest('.field')?.classList.add('is-picked');
+    eventTypeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+});
 
 /* ---------- Photo lightbox ---------- */
 const galleryImages = [
-  { src: 'assets/media/ivy-booth-crowd-1170.jpg', alt: 'VATO performing from the booth toward a packed Ivy Nightclub dance floor', caption: 'In the room · Ivy Nightclub, Morgantown' },
-  { src: 'assets/media/ivy-side-performance-1152.jpg', alt: 'VATO working the controls during a live Ivy Nightclub set', caption: 'Live mixing · Ivy Nightclub' },
+  { src: 'assets/media/ivy-packed-crowd-1152.jpg', alt: 'Packed dance floor at Ivy Nightclub under magenta and blue light', caption: 'Ivy Nightclub, Morgantown' },
+  { src: 'assets/media/joe-mamas-live-837.jpg', alt: "VATO performing beneath the Joe Mama's sign", caption: "Joe Mama's, Morgantown" },
+  { src: 'assets/media/ivy-booth-crowd-1170.jpg', alt: 'VATO performing from the booth toward a packed Ivy Nightclub dance floor', caption: 'From the booth · Ivy Nightclub' },
+  { src: 'assets/media/ivy-live-mixing-clean-1024.jpg', alt: 'Vince Widerman mixing live at Ivy Nightclub', caption: 'Mixing live · Ivy Nightclub' },
   { src: 'assets/media/ivy-vato-wall-828.jpg', alt: 'VATO performing in front of a venue LED wall carrying the VATO mark', caption: 'VATO on the wall' },
-  { src: 'assets/media/production-controller-1536.jpg', alt: 'DJ controller, decks, and mixer set up for an event', caption: 'Prepared to perform' },
-  { src: 'assets/media/ivy-live-mixing-clean-1024.jpg', alt: 'Vince Widerman mixing live at Ivy Nightclub', caption: 'Behind the decks' },
-  { src: 'assets/media/ivy-vato-led-1536.jpg', alt: 'VATO mixing live beside a large VATO venue LED display', caption: 'Live identity · VATO in the venue' },
-  { src: 'assets/media/mebane-room-1152.jpg', alt: 'VATO sound and DJ setup in the Mebane wedding reception room', caption: 'Wedding · Mebane, North Carolina · June 20, 2026' },
-  { src: 'assets/media/mebane-booth-1152.jpg', alt: "Mebane wedding reception viewed from VATO's DJ booth", caption: 'Wedding · Reception room from the booth' }
+  { src: 'assets/media/ivy-side-performance-1152.jpg', alt: 'VATO working the controls during a live Ivy Nightclub set', caption: 'Live set · Ivy Nightclub' },
+  { src: 'assets/media/mebane-room-1152.jpg', alt: 'VATO sound and DJ setup in the Mebane wedding reception room', caption: 'Wedding reception · Mebane, North Carolina' },
+  { src: 'assets/media/mebane-booth-1152.jpg', alt: "Mebane wedding reception viewed from VATO's DJ booth", caption: 'Wedding reception from the booth · Mebane, North Carolina' }
 ];
 
 const lightbox = document.querySelector('.lightbox');
@@ -260,7 +200,7 @@ const renderLightbox = (index) => {
   const image = galleryImages[currentGalleryIndex];
   lightboxImage.src = image.src;
   lightboxImage.alt = image.alt;
-  lightboxCaption.textContent = `${String(currentGalleryIndex + 1).padStart(2, '0')} / ${String(galleryImages.length).padStart(2, '0')} — ${image.caption}`;
+  lightboxCaption.textContent = `${currentGalleryIndex + 1} of ${galleryImages.length} · ${image.caption}`;
 };
 const openLightbox = (index) => {
   renderLightbox(index);
@@ -279,14 +219,18 @@ lightbox.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowRight') renderLightbox(currentGalleryIndex + 1);
 });
 
-/* Arrow keys also scroll the photo rail when it has focus. */
+/* The photo rail scrolls with its arrow buttons, and with the arrow keys when it has focus. */
 const photoRail = document.querySelector('.photo-rail');
+const scrollRail = (direction) => {
+  if (!photoRail) return;
+  photoRail.scrollBy({ left: direction * photoRail.clientWidth * 0.8, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
+};
 photoRail?.addEventListener('keydown', (event) => {
   if (event.target !== photoRail) return;
-  const step = photoRail.clientWidth * 0.8;
-  if (event.key === 'ArrowRight') { photoRail.scrollBy({ left: step, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' }); event.preventDefault(); }
-  if (event.key === 'ArrowLeft') { photoRail.scrollBy({ left: -step, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' }); event.preventDefault(); }
+  if (event.key === 'ArrowRight') { scrollRail(1); event.preventDefault(); }
+  if (event.key === 'ArrowLeft') { scrollRail(-1); event.preventDefault(); }
 });
+document.querySelectorAll('[data-rail]').forEach((button) => button.addEventListener('click', () => scrollRail(Number(button.dataset.rail))));
 
 /* ---------- Booking form (posts to the same Formspree endpoint as before) ---------- */
 const form = document.querySelector('#booking-form');
@@ -294,7 +238,7 @@ const formNotice = document.querySelector('#form-success');
 const requiredFields = [...form.querySelectorAll('[required]')];
 let formStarted = false;
 const getMessage = (field) => {
-  if (field.validity.valueMissing) return 'Please complete this field.';
+  if (field.validity.valueMissing) return field.tagName === 'SELECT' ? 'Choose one.' : 'Please fill this in.';
   if (field.validity.typeMismatch) return 'Enter a valid email address.';
   return 'Check this field and try again.';
 };
